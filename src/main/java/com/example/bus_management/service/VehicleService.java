@@ -1,6 +1,7 @@
 package com.example.bus_management.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -10,8 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.bus_management.exception.ResourceAlreadyExistsException;
 import com.example.bus_management.exception.ResourceNotFoundException;
+import com.example.bus_management.model.Route;
 import com.example.bus_management.model.User;
 import com.example.bus_management.model.Vehicle;
+import com.example.bus_management.repository.RouteRepository;
 import com.example.bus_management.repository.UserRepository;
 import com.example.bus_management.repository.VehicleRepository;
 
@@ -53,6 +56,18 @@ public class VehicleService {
      */
     @Autowired
     private UserRepository userRepository;
+
+    /**
+     * Repository for route data access operations (for route assignments)
+     */
+    @Autowired
+    private RouteRepository routeRepository;
+
+    /**
+     * Service for audit logging operations
+     */
+    @Autowired
+    private AuditLogService auditLogService;
 
     /**
      * Retrieves all vehicles with pagination support.
@@ -193,7 +208,21 @@ public class VehicleService {
         vehicle.setStatus(Vehicle.VehicleStatus.ACTIVE);
         // createdAt and updatedAt will be set automatically by @PrePersist
 
-        return vehicleRepository.save(vehicle);
+        Vehicle savedVehicle = vehicleRepository.save(vehicle);
+        
+        // Log the action
+        auditLogService.logVehicleAction(
+            "CREATE",
+            savedVehicle.getId(),
+            Map.of(
+                "plateNumber", savedVehicle.getPlateNumber(),
+                "model", savedVehicle.getModel(),
+                "capacity", savedVehicle.getCapacity(),
+                "status", savedVehicle.getStatus().toString()
+            )
+        );
+
+        return savedVehicle;
     }
 
     /**
@@ -230,7 +259,23 @@ public class VehicleService {
         existingVehicle.setPrimaryDriver(updatedVehicle.getPrimaryDriver());
         // updatedAt will be set automatically by @PreUpdate
 
-        return vehicleRepository.save(existingVehicle);
+        Vehicle savedVehicle = vehicleRepository.save(existingVehicle);
+        
+        // Log the action
+        auditLogService.logVehicleAction(
+            "UPDATE",
+            vehicleId,
+            Map.of(
+                "plateNumber", savedVehicle.getPlateNumber(),
+                "model", savedVehicle.getModel(),
+                "capacity", savedVehicle.getCapacity(),
+                "status", savedVehicle.getStatus().toString(),
+                "routeId", savedVehicle.getRoute() != null ? savedVehicle.getRoute().getId() : null,
+                "driverId", savedVehicle.getPrimaryDriver() != null ? savedVehicle.getPrimaryDriver().getId() : null
+            )
+        );
+
+        return savedVehicle;
     }
 
     /**
@@ -291,7 +336,20 @@ public class VehicleService {
 
         vehicle.setPrimaryDriver(driver);
         // updatedAt will be set automatically by @PreUpdate
-        return vehicleRepository.save(vehicle);
+        Vehicle savedVehicle = vehicleRepository.save(vehicle);
+        
+        // Log the action
+        auditLogService.logVehicleAction(
+            "ASSIGN_DRIVER",
+            vehicleId,
+            Map.of(
+                "driverId", driverId,
+                "driverName", driver.getFullName() != null ? driver.getFullName() : driver.getEmail(),
+                "vehiclePlateNumber", vehicle.getPlateNumber()
+            )
+        );
+        
+        return savedVehicle;
     }
 
     /**
@@ -309,9 +367,26 @@ public class VehicleService {
     @Transactional
     public Vehicle unassignDriver(Long vehicleId) {
         Vehicle vehicle = findVehicleById(vehicleId);
+        
+        User previousDriver = vehicle.getPrimaryDriver();
+        String previousDriverName = previousDriver != null ? 
+            (previousDriver.getFullName() != null ? previousDriver.getFullName() : previousDriver.getEmail()) : "None";
+        
         vehicle.setPrimaryDriver(null);
         // updatedAt will be set automatically by @PreUpdate
-        return vehicleRepository.save(vehicle);
+        Vehicle savedVehicle = vehicleRepository.save(vehicle);
+        
+        // Log the action
+        auditLogService.logVehicleAction(
+            "UNASSIGN_DRIVER",
+            vehicleId,
+            Map.of(
+                "previousDriverName", previousDriverName,
+                "vehiclePlateNumber", vehicle.getPlateNumber()
+            )
+        );
+        
+        return savedVehicle;
     }
 
     /**
@@ -343,6 +418,18 @@ public class VehicleService {
         if (vehicle.getRoute() != null) {
             throw new IllegalStateException("Cannot delete vehicle assigned to route. Remove route assignment first.");
         }
+
+        // Log the action before deletion
+        auditLogService.logVehicleAction(
+            "DELETE",
+            vehicleId,
+            Map.of(
+                "plateNumber", vehicle.getPlateNumber(),
+                "model", vehicle.getModel(),
+                "capacity", vehicle.getCapacity(),
+                "status", vehicle.getStatus().toString()
+            )
+        );
 
         vehicleRepository.delete(vehicle);
     }
@@ -458,5 +545,85 @@ public class VehicleService {
      */
     public List<Vehicle> findByRouteId(Long routeId) {
         return vehicleRepository.findByRouteId(routeId);
+    }
+
+    /**
+     * Assigns a route to a vehicle.
+     * 
+     * This method creates a route assignment for the specified vehicle.
+     * The vehicle must exist and be in ACTIVE status.
+     * The route must exist.
+     * 
+     * @param vehicleId ID of the vehicle to assign route to
+     * @param routeId ID of the route to assign
+     * @return Updated vehicle with route assignment
+     * @throws ResourceNotFoundException if vehicle or route does not exist
+     * @throws IllegalStateException if vehicle is not active
+     */
+    @Transactional
+    public Vehicle assignRoute(Long vehicleId, Long routeId) {
+        Vehicle vehicle = findVehicleById(vehicleId);
+        
+        // Validate vehicle is in active status
+        if (vehicle.getStatus() != Vehicle.VehicleStatus.ACTIVE) {
+            throw new IllegalStateException("Cannot assign route to inactive vehicle");
+        }
+
+        // Find and validate route
+        Route route = routeRepository.findById(routeId)
+            .orElseThrow(() -> new ResourceNotFoundException("Route not found with ID: " + routeId));
+
+        // Assign route
+        vehicle.setRoute(route);
+        
+        Vehicle savedVehicle = vehicleRepository.save(vehicle);
+        
+        // Log the action
+        auditLogService.logVehicleAction(
+            "ASSIGN_ROUTE",
+            vehicleId,
+            Map.of(
+                "routeId", routeId,
+                "routeName", route.getName(),
+                "vehiclePlateNumber", vehicle.getPlateNumber()
+            )
+        );
+        
+        return savedVehicle;
+    }
+
+    /**
+     * Unassigns the route from a vehicle.
+     * 
+     * This method removes the route assignment from the specified vehicle.
+     * The vehicle must exist.
+     * 
+     * @param vehicleId ID of the vehicle to unassign route from
+     * @return Updated vehicle without route assignment
+     * @throws ResourceNotFoundException if vehicle does not exist
+     */
+    @Transactional
+    public Vehicle unassignRoute(Long vehicleId) {
+        Vehicle vehicle = findVehicleById(vehicleId);
+        
+        Route previousRoute = vehicle.getRoute();
+        String previousRouteName = previousRoute != null ? previousRoute.getName() : "None";
+        
+        // Remove route assignment
+        vehicle.setRoute(null);
+        
+        Vehicle savedVehicle = vehicleRepository.save(vehicle);
+        
+        // Log the action
+        auditLogService.logVehicleAction(
+            "UNASSIGN_ROUTE",
+            vehicleId,
+            Map.of(
+                "previousRouteName", previousRouteName,
+                "vehiclePlateNumber", vehicle.getPlateNumber()
+            )
+        );
+        
+        return savedVehicle;
     }
 }

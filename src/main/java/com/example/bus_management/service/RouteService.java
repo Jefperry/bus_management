@@ -1,6 +1,7 @@
 package com.example.bus_management.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -44,11 +45,13 @@ public class RouteService {
 
     private final RouteRepository routeRepository;
     private final ObjectMapper objectMapper;
+    private final AuditLogService auditLogService;
 
     @Autowired
-    public RouteService(RouteRepository routeRepository, ObjectMapper objectMapper) {
+    public RouteService(RouteRepository routeRepository, ObjectMapper objectMapper, AuditLogService auditLogService) {
         this.routeRepository = routeRepository;
         this.objectMapper = objectMapper;
+        this.auditLogService = auditLogService;
     }
 
     /**
@@ -121,7 +124,20 @@ public class RouteService {
         validateServiceHours(route.getServiceHours());
 
         // Save and return the route
-        return routeRepository.save(route);
+        Route savedRoute = routeRepository.save(route);
+        
+        // Log the action
+        auditLogService.logRouteAction(
+            "CREATE",
+            savedRoute.getId(),
+            Map.of(
+                "code", savedRoute.getCode(),
+                "name", savedRoute.getName(),
+                "serviceHours", savedRoute.getServiceHours()
+            )
+        );
+        
+        return savedRoute;
     }
 
     /**
@@ -160,7 +176,20 @@ public class RouteService {
         existingRoute.setServiceHours(routeDetails.getServiceHours());
         // updatedAt will be set automatically by @PreUpdate
 
-        return routeRepository.save(existingRoute);
+        Route savedRoute = routeRepository.save(existingRoute);
+        
+        // Log the action
+        auditLogService.logRouteAction(
+            "UPDATE",
+            id,
+            Map.of(
+                "code", savedRoute.getCode(),
+                "name", savedRoute.getName(),
+                "serviceHours", savedRoute.getServiceHours()
+            )
+        );
+        
+        return savedRoute;
     }
 
     /**
@@ -180,6 +209,17 @@ public class RouteService {
         
         // TODO: Check for active vehicle assignments
         // This validation can be added when vehicle-route relationships are fully implemented
+        
+        // Log the action before deletion
+        auditLogService.logRouteAction(
+            "DELETE",
+            id,
+            Map.of(
+                "code", route.getCode(),
+                "name", route.getName(),
+                "serviceHours", route.getServiceHours()
+            )
+        );
         
         routeRepository.delete(route);
     }

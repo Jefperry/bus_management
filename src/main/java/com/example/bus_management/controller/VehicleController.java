@@ -570,4 +570,237 @@ public class VehicleController {
             throw new RuntimeException("Failed to retrieve route vehicles: " + e.getMessage());
         }
     }
+
+    /**
+     * Assigns a driver to a vehicle.
+     * 
+     * Creates a primary driver assignment for the specified vehicle.
+     * Only managers can assign drivers to vehicles.
+     * 
+     * Access: MANAGER role only
+     * 
+     * @param vehicleId Vehicle ID to assign driver to
+     * @param driverId Driver ID to assign
+     * @return Updated vehicle with driver assignment
+     */
+    @PostMapping("/{vehicleId}/assign-driver/{driverId}")
+    @Operation(
+        summary = "Assign driver to vehicle", 
+        description = "Assign a primary driver to a vehicle (Manager only)"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200", 
+            description = "Driver assigned successfully",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = Vehicle.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404", 
+            description = "Vehicle or driver not found",
+            content = @Content(mediaType = "application/json")
+        ),
+        @ApiResponse(
+            responseCode = "400", 
+            description = "Invalid driver assignment",
+            content = @Content(mediaType = "application/json")
+        ),
+        @ApiResponse(
+            responseCode = "401", 
+            description = "Authentication required",
+            content = @Content(mediaType = "application/json")
+        ),
+        @ApiResponse(
+            responseCode = "403", 
+            description = "Manager access required",
+            content = @Content(mediaType = "application/json")
+        )
+    })
+    @PreAuthorize("hasRole('MANAGER')")
+    public ResponseEntity<Vehicle> assignDriver(
+            @Parameter(description = "Vehicle ID", required = true)
+            @PathVariable Long vehicleId,
+            
+            @Parameter(description = "Driver ID", required = true)
+            @PathVariable Long driverId
+    ) {
+        try {
+            Vehicle updatedVehicle = vehicleService.assignDriver(vehicleId, driverId);
+            return ResponseEntity.ok(updatedVehicle);
+            
+        } catch (Exception e) {
+            throw new RuntimeException("Driver assignment failed: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Unassigns the driver from a vehicle.
+     * 
+     * Removes the primary driver assignment from the specified vehicle.
+     * Only managers can unassign drivers from vehicles.
+     * 
+     * Access: MANAGER role only
+     * 
+     * @param vehicleId Vehicle ID to unassign driver from
+     * @return Updated vehicle without driver assignment
+     */
+    @DeleteMapping("/{vehicleId}/unassign-driver")
+    @Operation(
+        summary = "Unassign driver from vehicle", 
+        description = "Remove driver assignment from a vehicle (Manager only)"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200", 
+            description = "Driver unassigned successfully",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = Vehicle.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404", 
+            description = "Vehicle not found",
+            content = @Content(mediaType = "application/json")
+        ),
+        @ApiResponse(
+            responseCode = "401", 
+            description = "Authentication required",
+            content = @Content(mediaType = "application/json")
+        ),
+        @ApiResponse(
+            responseCode = "403", 
+            description = "Manager access required",
+            content = @Content(mediaType = "application/json")
+        )
+    })
+    @PreAuthorize("hasRole('MANAGER')")
+    public ResponseEntity<Vehicle> unassignDriver(
+            @Parameter(description = "Vehicle ID", required = true)
+            @PathVariable Long vehicleId
+    ) {
+        try {
+            Vehicle updatedVehicle = vehicleService.unassignDriver(vehicleId);
+            return ResponseEntity.ok(updatedVehicle);
+            
+        } catch (Exception e) {
+            throw new RuntimeException("Driver unassignment failed: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Assigns a route to a vehicle.
+     * 
+     * Creates a route assignment for the specified vehicle.
+     * Only managers can assign routes to vehicles.
+     * 
+     * Access: MANAGER role only
+     * 
+     * @param vehicleId Vehicle ID to assign route to
+     * @param routeId Route ID to assign
+     * @return Updated vehicle with route assignment
+     */
+    @PostMapping("/{vehicleId}/assign-route/{routeId}")
+    @Operation(
+        summary = "Assign route to vehicle", 
+        description = "Assign a route to a vehicle (Manager only)"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200", 
+            description = "Route assigned successfully",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = Vehicle.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404", 
+            description = "Vehicle or route not found",
+            content = @Content(mediaType = "application/json")
+        ),
+        @ApiResponse(
+            responseCode = "401", 
+            description = "Authentication required",
+            content = @Content(mediaType = "application/json")
+        ),
+        @ApiResponse(
+            responseCode = "403", 
+            description = "Manager access required",
+            content = @Content(mediaType = "application/json")
+        )
+    })
+    @PreAuthorize("hasRole('MANAGER')")
+    public ResponseEntity<Vehicle> assignRoute(
+            @Parameter(description = "Vehicle ID", required = true)
+            @PathVariable Long vehicleId,
+            
+            @Parameter(description = "Route ID", required = true)
+            @PathVariable Long routeId
+    ) {
+        try {
+            Vehicle updatedVehicle = vehicleService.assignRoute(vehicleId, routeId);
+            return ResponseEntity.ok(updatedVehicle);
+            
+        } catch (Exception e) {
+            throw new RuntimeException("Route assignment failed: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Unassigns the route from a vehicle.
+     * 
+     * Removes the route assignment from the specified vehicle.
+     * Only managers can unassign routes from vehicles.
+     * 
+     * Access: MANAGER role only
+     * 
+     * @param vehicleId Vehicle ID to unassign route from
+     * @return Updated vehicle without route assignment
+     */
+    @DeleteMapping("/{vehicleId}/unassign-route")
+    @Operation(
+        summary = "Unassign route from vehicle", 
+        description = "Remove route assignment from a vehicle (Manager only)"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200", 
+            description = "Route unassigned successfully",
+            content = @Content(
+                mediaType = "application/json",
+                schema = @Schema(implementation = Vehicle.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = "404", 
+            description = "Vehicle not found",
+            content = @Content(mediaType = "application/json")
+        ),
+        @ApiResponse(
+            responseCode = "401", 
+            description = "Authentication required",
+            content = @Content(mediaType = "application/json")
+        ),
+        @ApiResponse(
+            responseCode = "403", 
+            description = "Manager access required",
+            content = @Content(mediaType = "application/json")
+        )
+    })
+    @PreAuthorize("hasRole('MANAGER')")
+    public ResponseEntity<Vehicle> unassignRoute(
+            @Parameter(description = "Vehicle ID", required = true)
+            @PathVariable Long vehicleId
+    ) {
+        try {
+            Vehicle updatedVehicle = vehicleService.unassignRoute(vehicleId);
+            return ResponseEntity.ok(updatedVehicle);
+            
+        } catch (Exception e) {
+            throw new RuntimeException("Route unassignment failed: " + e.getMessage());
+        }
+    }
 }
