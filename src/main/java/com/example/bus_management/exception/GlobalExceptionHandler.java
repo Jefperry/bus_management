@@ -1,22 +1,22 @@
 package com.example.bus_management.exception;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.validation.FieldError;
-
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
 /**
  * Global exception handler for the PTFMS application.
  * Provides consistent error responses using RFC 7807 Problem Details format.
+ * Temporarily disabled due to Spring Boot 4.0-SNAPSHOT compatibility issues
  */
-@ControllerAdvice
+// @ControllerAdvice
 public class GlobalExceptionHandler {
 
     /**

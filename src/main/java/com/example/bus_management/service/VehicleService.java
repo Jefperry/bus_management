@@ -390,4 +390,73 @@ public class VehicleService {
     public List<Object[]> getVehicleStatistics() {
         return vehicleRepository.countVehiclesByStatus();
     }
+
+    /**
+     * Retrieves all vehicles with pagination support.
+     * Alias for findAllVehicles method to match controller expectations.
+     * 
+     * @param pageable Pagination information
+     * @return Page of vehicles
+     */
+    public Page<Vehicle> getAllVehicles(Pageable pageable) {
+        return findAllVehicles(pageable);
+    }
+
+    /**
+     * Retrieves a vehicle by its ID.
+     * Alias for findVehicleById method to match controller expectations.
+     * 
+     * @param id Vehicle ID
+     * @return Vehicle entity
+     * @throws ResourceNotFoundException if vehicle not found
+     */
+    public Vehicle getVehicleById(Long id) {
+        return findVehicleById(id);
+    }
+
+    /**
+     * Searches vehicles by license plate containing the given text.
+     * 
+     * @param licensePlate License plate text to search for
+     * @return List of vehicles with matching license plates
+     */
+    public List<Vehicle> findByLicensePlateContaining(String licensePlate) {
+        // Use pagination with all results on one page for simplicity
+        Page<Vehicle> page = vehicleRepository.findByPlateNumberContainingIgnoreCase(
+            licensePlate, 
+            Pageable.unpaged()
+        );
+        return page.getContent();
+    }
+
+    /**
+     * Finds vehicles by their status.
+     * 
+     * @param status Vehicle status to filter by
+     * @return List of vehicles with the specified status
+     */
+    public List<Vehicle> findByStatus(Vehicle.VehicleStatus status) {
+        return vehicleRepository.findByStatus(status);
+    }
+
+    /**
+     * Finds all available vehicles (ACTIVE status and no driver assigned).
+     * 
+     * @return List of available vehicles
+     */
+    public List<Vehicle> findAvailableVehicles() {
+        // Use pagination with all results on one page for simplicity
+        Page<Vehicle> page = vehicleRepository.findAvailableVehicles(Pageable.unpaged());
+        return page.getContent();
+    }
+
+    /**
+     * Finds vehicles assigned to a specific route.
+     * 
+     * @param routeId Route ID to search for
+     * @return List of vehicles assigned to the route
+     */
+    public List<Vehicle> findByRouteId(Long routeId) {
+        return vehicleRepository.findByRouteId(routeId);
+    }
 }
