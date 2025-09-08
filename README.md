@@ -1,57 +1,300 @@
 # Public Fleet Transport Management System (PTFMS)
 
-## Phase 1: Project Setup and Core Infrastructure
+## Phase 1: Core Infrastructure & Authentication - COMPLETED ✅
 
-This phase includes the basic project structure, database configuration, initial schema migration, and entity models setup.
+This phase includes the complete authentication system, database setup, role-based access control, and containerization.
 
 ### Features Implemented
 
-- Basic project structure setup
-- Database configuration with MySQL
-- Flyway migration setup with initial schema
-- Entity model creation (User, Vehicle, Route, BreakLog, AuditLog, RefreshToken)
-- Repository interfaces
-- Basic security configuration (to be expanded later)
-- Exception handling framework
-- OpenAPI/Swagger configuration
+#### 🔐 **JWT Authentication System**
+
+- Email/password login with JWT access tokens (15 min expiry)
+- Refresh token mechanism (7 days expiry) with database storage
+- Secure token generation using HMAC SHA-256
+- Token revocation on logout
+- Password encryption using BCrypt
+
+#### 👥 **Role-Based Access Control (RBAC)**
+
+- Three user roles: USER (Passenger), DRIVER, MANAGER
+- Method-level security with `@PreAuthorize` annotations
+- JWT-based stateless authentication
+- Role-specific API endpoints
+
+#### 🗄️ **Database & Infrastructure**
+
+- MySQL 8.x database with complete schema
+- Flyway migrations for version control
+- JPA entities with proper relationships
+- Repository interfaces with custom queries
+
+#### 📊 **Monitoring & Observability**
+
+- Spring Boot Actuator endpoints (`/actuator/health`, `/actuator/metrics`)
+- Health checks for application and database
+- Comprehensive logging configuration
+- Request/response correlation IDs
+
+#### 🐳 **Containerization**
+
+- Multi-stage Dockerfile with optimized production image
+- Docker Compose setup with MySQL and application
+- Development environment with database management tools
+- Health checks and resource limits
+
+#### 📚 **API Documentation**
+
+- Complete OpenAPI 3.0 specification
+- Swagger UI with JWT authentication support
+- Interactive API testing with Bearer token support
+- Comprehensive endpoint documentation
 
 ### Running the Application
 
-1. Ensure MySQL is running with a database named 'ptfms'
-2. Update the database connection details in `application.properties` if needed
-3. Run the application using Maven:
+#### Prerequisites
+
+- Java 17+
+- Maven 3.6+
+- Docker & Docker Compose (recommended)
+- MySQL 8.x (if running locally)
+
+#### Option 1: Docker Compose (Recommended)
 
 ```bash
-mvn spring-boot:run
+# Clone the repository
+git clone <repository-url>
+cd bus_management
+
+# Start the complete application stack
+docker-compose up -d
+
+# View logs
+docker-compose logs -f app
+
+# Stop the application
+docker-compose down
 ```
 
-4. Access the API at: http://localhost:8080/api/v1
-5. Access the Swagger UI at: http://localhost:8080/api/v1/custom-swagger-ui
-   (Alternative: http://localhost:8080/api/v1/swagger-ui/index.html)
-6. Check the API health at: http://localhost:8080/api/v1/health
-7. View API documentation directly: http://localhost:8080/api/v1/custom-api-docs
+#### Option 2: Local Development
+
+1. **Start MySQL Database**
+
+   ```bash
+   # Using Docker
+   docker run -d --name ptfms-mysql \
+     -e MYSQL_DATABASE=ptfms \
+     -e MYSQL_ROOT_PASSWORD=rootpassword \
+     -p 3306:3306 \
+     mysql:8.0
+   ```
+
+2. **Update Database Configuration**
+
+   ```bash
+   # Edit src/main/resources/application.properties
+   spring.datasource.url=jdbc:mysql://localhost:3306/ptfms
+   spring.datasource.username=root
+   spring.datasource.password=rootpassword
+   ```
+
+3. **Run the Application**
+
+   ```bash
+   # Using Maven
+   ./mvnw spring-boot:run
+
+   # Or using Java
+   ./mvnw clean package
+   java -jar target/bus_management-0.0.1-SNAPSHOT.jar
+   ```
+
+### API Endpoints
+
+#### 🔑 Authentication Endpoints
+
+- `POST /api/v1/auth/login` - User login (email/password)
+- `POST /api/v1/auth/refresh` - Refresh access token
+- `POST /api/v1/auth/logout` - Logout and revoke tokens
+- `GET /api/v1/auth/health` - Auth service health check
+
+#### 👤 User Endpoints
+
+- `GET /api/v1/users/me` - Current user profile (authenticated)
+- `GET /api/v1/users` - All users (MANAGER only)
+- `GET /api/v1/users/driver-info` - Driver info (DRIVER only)
+- `GET /api/v1/users/dashboard` - User dashboard (authenticated)
+
+#### 📊 Monitoring Endpoints
+
+- `GET /api/v1/actuator/health` - Application health
+- `GET /api/v1/actuator/metrics` - Application metrics
+- `GET /api/v1/actuator/info` - Application info
+
+#### 📚 Documentation Endpoints
+
+- `GET /api/v1/swagger-ui/index.html` - Swagger UI
+- `GET /api/v1/api-docs` - OpenAPI specification
+- `GET /api/v1/custom-swagger-ui` - Custom Swagger UI
+
+### Testing the Authentication
+
+#### 1. Create a Test User (Manual Database Insert)
+
+```sql
+INSERT INTO users (email, password_hash, role, full_name, is_active)
+VALUES (
+  'admin@ptfms.com',
+  '$2a$10$YourBCryptHashedPasswordHere',
+  'MANAGER',
+  'System Administrator',
+  true
+);
+```
+
+#### 2. Login via API
+
+```bash
+curl -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "admin@ptfms.com",
+    "password": "your-password"
+  }'
+```
+
+#### 3. Use Access Token
+
+```bash
+curl -X GET http://localhost:8080/api/v1/users/me \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+#### 4. Refresh Token
+
+```bash
+curl -X POST http://localhost:8080/api/v1/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refreshToken": "YOUR_REFRESH_TOKEN"
+  }'
+```
+
+### Environment Variables
+
+#### Production Configuration
+
+```bash
+# Database
+SPRING_DATASOURCE_URL=jdbc:mysql://your-db-host:3306/ptfms
+SPRING_DATASOURCE_USERNAME=your-username
+SPRING_DATASOURCE_PASSWORD=your-password
+
+# JWT Security (IMPORTANT: Change in production!)
+APP_JWT_SECRET=your-256-bit-secret-key-change-this-in-production
+APP_JWT_ACCESS_TOKEN_EXPIRATION=900000
+APP_JWT_REFRESH_TOKEN_EXPIRATION=604800000
+
+# Actuator Security
+MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,metrics
+```
+
+### Database Schema
+
+The application uses the following main tables:
+
+- `users` - User accounts with roles (USER, DRIVER, MANAGER)
+- `vehicles` - Fleet vehicles with status and assignments
+- `routes` - Transport routes with service hours
+- `break_logs` - Driver break records with status tracking
+- `refresh_tokens` - JWT refresh tokens for authentication
+- `audit_logs` - System audit trail for actions
+
+### Security Features
+
+#### 🔒 **Authentication Security**
+
+- BCrypt password hashing with salt
+- JWT tokens signed with HMAC SHA-256
+- Refresh token storage and revocation
+- Stateless authentication (no server sessions)
+
+#### 🛡️ **Authorization Security**
+
+- Role-based access control (RBAC)
+- Method-level security annotations
+- JWT token validation on each request
+- Automatic token expiration
+
+#### 🌐 **Web Security**
+
+- CORS configuration for cross-origin requests
+- CSRF protection disabled for stateless API
+- Security headers for production deployment
+- Input validation and sanitization
 
 ### Next Steps (Phase 2)
 
-In the next phase, we'll implement:
+The next phase will implement:
 
-- Complete JWT authentication
-- Role-based access control (RBAC)
-- User management functionality
-- Password security and validation
+- **Vehicle Management**: Complete CRUD operations for vehicles
+- **Route Management**: Transport route definitions and assignments
+- **Driver Assignment**: Vehicle-driver relationships
+- **Audit Logging**: Comprehensive action tracking
+- **Validation Rules**: Business rule enforcement
+- **Manager Dashboard**: Administrative interfaces
 
-## Database Schema
+### Troubleshooting
 
-The initial database schema includes the following tables:
+#### Common Issues
 
-- `users`: Store user information with roles (USER, DRIVER, MANAGER)
-- `vehicles`: Store vehicle details with status and assignments
-- `routes`: Store route information with service hours
-- `break_logs`: Store driver break logs with status tracking
-- `refresh_tokens`: Store refresh tokens for authentication
-- `audit_logs`: Store audit trail of system actions
+1. **Database Connection Failed**
 
-## Security
+   ```bash
+   # Check if MySQL is running
+   docker ps | grep mysql
 
-Currently, the application has basic security with HTTP Basic Authentication.
-In Phase 2, this will be replaced with a JWT-based authentication system with proper RBAC.
+   # Check database logs
+   docker logs ptfms-mysql
+   ```
+
+2. **JWT Token Invalid**
+
+   - Check token expiration (15 minutes for access tokens)
+   - Verify Bearer token format: `Bearer <token>`
+   - Ensure token is not revoked
+
+3. **Access Denied (403)**
+
+   - Verify user has correct role for endpoint
+   - Check JWT token contains proper authorities
+   - Confirm user account is active
+
+4. **Application Won't Start**
+
+   ```bash
+   # Check application logs
+   docker logs ptfms-app
+
+   # Verify database is healthy
+   docker exec ptfms-mysql mysqladmin ping
+   ```
+
+### Development Tools
+
+- **Database Management**: Adminer available at http://localhost:8081 (dev profile)
+- **API Testing**: Swagger UI at http://localhost:8080/api/v1/swagger-ui/index.html
+- **Health Monitoring**: Actuator at http://localhost:8080/api/v1/actuator/health
+- **Logs**: `docker-compose logs -f app`
+
+---
+
+**Phase 1 Status**: ✅ **COMPLETE**
+
+- [x] JWT Authentication & Authorization
+- [x] Role-Based Access Control (RBAC)
+- [x] Database Setup & Migrations
+- [x] Spring Boot Actuator Integration
+- [x] Docker Containerization
+- [x] OpenAPI Documentation
+- [x] Security Configuration
+- [x] Health Checks & Monitoring

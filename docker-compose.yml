@@ -1,0 +1,157 @@
+# Docker Compose configuration for PTFMS development environment
+# This file sets up the complete application stack with MySQL database
+
+version: '3.9'
+
+services:
+  # MySQL Database Service
+  db:
+    image: mysql:8.0
+    container_name: ptfms-mysql
+    restart: unless-stopped
+    
+    # Environment variables for MySQL configuration
+    environment:
+      # Database name to create automatically
+      MYSQL_DATABASE: ptfms
+      # Root password (change in production!)
+      MYSQL_ROOT_PASSWORD: rootpassword
+      # Create a dedicated user for the application
+      MYSQL_USER: ptfms_user
+      MYSQL_PASSWORD: ptfms_password
+      # MySQL configuration
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    
+    # Port mapping (host:container)
+    ports:
+      - "3306:3306"
+    
+    # Persistent volume for database data
+    volumes:
+      - ptfms_mysql_data:/var/lib/mysql
+      # MySQL configuration file (optional)
+      # - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+    
+    # Resource limits for development
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+    
+    # Health check for database
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 10s
+      retries: 5
+      interval: 30s
+      start_period: 60s
+    
+    # Networks
+    networks:
+      - ptfms-network
+
+  # PTFMS Application Service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ptfms-app
+    restart: unless-stopped
+    
+    # Wait for database to be ready before starting
+    depends_on:
+      db:
+        condition: service_healthy
+    
+    # Environment variables for application configuration
+    environment:
+      # Database connection (override application.properties)
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/ptfms
+      SPRING_DATASOURCE_USERNAME: ptfms_user
+      SPRING_DATASOURCE_PASSWORD: ptfms_password
+      
+      # JWT configuration (use environment variables in production)
+      APP_JWT_SECRET: mySecretKeyForJWTSigningChangeThisInProduction123456789
+      APP_JWT_ACCESS_TOKEN_EXPIRATION: 900000
+      APP_JWT_REFRESH_TOKEN_EXPIRATION: 604800000
+      
+      # Actuator configuration
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,metrics,info,env
+      
+      # Logging configuration
+      LOGGING_LEVEL_COM_EXAMPLE_BUS_MANAGEMENT: DEBUG
+      LOGGING_LEVEL_ROOT: INFO
+      
+      # Application profile
+      SPRING_PROFILES_ACTIVE: docker
+    
+    # Port mapping (host:container)
+    ports:
+      - "8080:8080"
+    
+    # Resource limits for development
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+    
+    # Health check for application
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/v1/actuator/health"]
+      timeout: 10s
+      retries: 5
+      interval: 30s
+      start_period: 120s
+    
+    # Networks
+    networks:
+      - ptfms-network
+    
+    # Volumes for development (optional)
+    # volumes:
+    #   - ./logs:/app/logs
+
+  # Optional: Adminer for database management (development only)
+  adminer:
+    image: adminer:latest
+    container_name: ptfms-adminer
+    restart: unless-stopped
+    
+    # Only start in development
+    profiles:
+      - dev
+    
+    # Port mapping
+    ports:
+      - "8081:8080"
+    
+    # Networks
+    networks:
+      - ptfms-network
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+# Named volumes for persistent data
+volumes:
+  # MySQL data volume
+  ptfms_mysql_data:
+    driver: local
+    name: ptfms_mysql_data
+
+# Custom network for service communication
+networks:
+  ptfms-network:
+    driver: bridge
+    name: ptfms-network
+
+# Optional: Development override
+# Create docker-compose.override.yml for local development customizations

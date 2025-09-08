@@ -1,0 +1,75 @@
+# Docker ignore file for PTFMS
+
+# This file specifies which files and directories should not be included in the Docker build context
+
+# Target directory (Maven build output)
+
+target/
+
+# IDE files
+
+.idea/
+_.iws
+_.iml
+\*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS specific files
+
+.DS_Store
+Thumbs.db
+_.swp
+_.swo
+
+# Git
+
+.git/
+.gitignore
+
+# Documentation
+
+README.md
+docs/
+
+# Docker files (we don't need them inside the container)
+
+Dockerfile
+docker-compose\*.yml
+.dockerignore
+
+# Environment files (may contain secrets)
+
+.env
+.env.local
+.env.development
+.env.production
+
+# Log files
+
+\*.log
+logs/
+
+# Temporary files
+
+tmp/
+temp/
+
+# Node modules (if any frontend components)
+
+node_modules/
+
+# Test results
+
+test-results/
+coverage/
+
+# Maven wrapper (we copy these explicitly)
+
+# .mvn/
+
+# mvnw
+
+# mvnw.cmd

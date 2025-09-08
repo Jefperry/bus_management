@@ -3,15 +3,11 @@ package com.example.bus_management.controller;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.swagger.v3.oas.annotations.Hidden;
 
@@ -22,19 +18,15 @@ import io.swagger.v3.oas.annotations.Hidden;
 @Controller
 public class ApiDocsController {
 
-    @Autowired
-    private ObjectMapper objectMapper;
-
     /**
      * Returns a simple OpenAPI specification manually
      * 
      * @return API documentation in JSON format
-     * @throws JsonProcessingException if there's an issue processing JSON
      */
     @GetMapping(value = "/custom-api-docs", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     @Hidden
-    public ResponseEntity<String> getApiDocs() throws JsonProcessingException {
+    public ResponseEntity<String> getApiDocs() {
         Map<String, Object> apiDoc = new HashMap<>();
         
         // OpenAPI version
@@ -92,7 +84,13 @@ public class ApiDocsController {
         
         apiDoc.put("paths", paths);
         
-        return ResponseEntity.ok(objectMapper.writeValueAsString(apiDoc));
+        // Convert to JSON manually since we don't have ObjectMapper autowired
+        try {
+            com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+            return ResponseEntity.ok(mapper.writeValueAsString(apiDoc));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("{\"error\":\"Failed to generate API docs\"}");
+        }
     }
 
     /**
