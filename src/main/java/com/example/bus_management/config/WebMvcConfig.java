@@ -1,12 +1,16 @@
 package com.example.bus_management.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 /**
  * Web MVC configuration for handling Swagger UI redirection
+ * and providing ObjectMapper bean
  */
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
@@ -24,5 +28,16 @@ public class WebMvcConfig implements WebMvcConfigurer {
         // Redirect root to Swagger UI
         registry.addRedirectViewController("/swagger", swaggerPath);
         registry.addRedirectViewController("/api-docs", "/api-docs/swagger-config");
+    }
+
+    /**
+     * Provide ObjectMapper bean for JSON processing
+     * This is needed for Spring Boot 4.0-SNAPSHOT compatibility
+     * 
+     * @return ObjectMapper instance
+     */
+    @Bean
+    public ObjectMapper objectMapper() {
+        return new ObjectMapper();
     }
 }
