@@ -288,6 +288,92 @@ The next phase will implement:
 
 ---
 
+## 🚀 **Development Phases Overview**
+
+This project follows a structured, incremental development approach with 8 distinct phases. Each phase builds upon the previous ones, ensuring a solid foundation and systematic feature delivery.
+
+### Phase 1: Core Infrastructure & Authentication ✅ **COMPLETED**
+**Goal**: Establish the foundation and basic authentication.
+
+- [x] Project skeleton (package structure, configs, README)
+- [x] Database setup (Flyway migration: V1__init.sql)
+- [x] Entity models: User, Vehicle, Route, BreakLog, AuditLog, RefreshToken
+- [x] Repository interfaces
+- [x] Basic authentication: email/password, JWT access & refresh tokens
+- [x] Basic RBAC: USER, DRIVER, MANAGER roles
+- [x] Health check endpoint (/actuator/health)
+- [x] OpenAPI/Swagger documentation (/swagger-ui)
+- [x] Dockerfile + docker-compose for app + MySQL
+
+### Phase 2: Vehicle & Route Management (Manager) 🔄 **IN PROGRESS**
+**Goal**: CRUD for vehicles and routes, with assignments.
+
+- [x] Vehicle CRUD endpoints (Manager only)
+- [x] Route CRUD endpoints (Manager only)
+- [ ] Assign vehicles to routes
+- [ ] Assign primary driver to vehicle
+- [ ] Validation rules (plate number, capacity, route code, etc.)
+- [ ] Audit logging for create/update/delete actions
+
+### Phase 3: Driver Management & Break Logs 📋 **PLANNED**
+**Goal**: Driver CRUD and break log workflow.
+
+- [ ] CRUD for drivers (Manager)
+- [ ] Assign vehicles to drivers
+- [ ] Driver endpoints: start/end break logs (with reason, location, validation)
+- [ ] Manager endpoints: view/filter/flag break logs
+- [ ] Enforce break log business rules (max duration, status transitions)
+- [ ] Audit logging for break log actions
+
+### Phase 4: Passenger Portal & Read-Only APIs 👥 **PLANNED**
+**Goal**: Read-only endpoints for passengers.
+
+- [ ] List active vehicles and assigned routes
+- [ ] Search/filter vehicles (by route, capacity, status)
+- [ ] Read-only endpoints for routes and vehicles
+
+### Phase 5: Audit, Monitoring, & Observability 📊 **PLANNED**
+**Goal**: System monitoring and audit trails.
+
+- [ ] Audit log endpoints (Manager)
+- [ ] Request/response logging for write endpoints
+- [ ] Spring Boot Actuator: /actuator/health, /actuator/metrics, /actuator/info
+- [ ] Log correlation IDs (MDC) for tracing
+
+### Phase 6: Security Hardening & Compliance 🔒 **PLANNED**
+**Goal**: Strengthen security and compliance.
+
+- [ ] Password policy enforcement (length, blacklist, lockout)
+- [ ] CORS configuration
+- [ ] Rate limiting for auth/public endpoints
+- [ ] JWT signing with rotating keys
+- [ ] Input validation & size limits
+- [ ] Audit privileged actions
+
+### Phase 7: Testing & DevOps 🧪 **PLANNED**
+**Goal**: Ensure reliability and maintainability.
+
+- [ ] Unit and integration tests (80%+ coverage)
+- [ ] Testcontainers for DB tests
+- [ ] CI setup (GitHub Actions)
+- [ ] Seed data for dev environment
+- [ ] Postman collection or .http scripts for key flows
+
+### Phase 8+: Stretch Goals 🌟 **FUTURE**
+**Advanced features for enhanced functionality.**
+
+- [ ] Realtime vehicle status (WebSocket/SSE)
+- [ ] CSV import/export
+- [ ] Full-text search
+- [ ] Soft deletes/recovery
+- [ ] Notifications (email)
+- [ ] 2FA for managers
+- [ ] API keys for partners
+
+---
+
+**Current Status**: Phase 2 - Vehicle & Route Management
+
 **Phase 1 Status**: ✅ **COMPLETE**
 
 - [x] JWT Authentication & Authorization
