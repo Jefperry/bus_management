@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PTFMS - Public Transport Fleet Management System</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        line-height: 1.6;
+      }
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+      }
+      h1 {
+        color: #333;
+      }
+      .buttons {
+        margin-top: 20px;
+      }
+      .button {
+        display: inline-block;
+        padding: 10px 15px;
+        background-color: #4caf50;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        margin-right: 10px;
+      }
+    </style>
+    <script>
+      // Check if the page is being served by a server
+      window.onload = function () {
+        if (window.location.protocol === "file:") {
+          document.body.innerHTML =
+            '<div class="container"><h1>Warning: Accessing Directly From File System</h1>' +
+            "<p>You are viewing this file directly from your file system. " +
+            "To access the application properly, please:</p>" +
+            "<ol>" +
+            "<li>Make sure the Spring Boot application is running</li>" +
+            '<li>Open your browser and go to <a href="http://localhost:8080/api/v1/">http://localhost:8080/api/v1/</a></li>' +
+            "</ol></div>";
+        }
+      };
+    </script>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Public Transport Fleet Management System (PTFMS)</h1>
+      <p>
+        Welcome to the PTFMS application. This system provides functionality for
+        managing public transport fleets, drivers, and passenger access.
+      </p>
+
+      <div class="buttons">
+        <a href="/api/v1/custom-swagger-ui" class="button">API Documentation</a>
+        <a href="/api/v1/health" class="button">Health Check</a>
+      </div>
+
+      <h2>Phase 1: Project Setup and Core Infrastructure</h2>
+      <p>Current implementation includes:</p>
+      <ul>
+        <li>Basic project structure</li>
+        <li>Database configuration with MySQL</li>
+        <li>Entity models for Users, Vehicles, Routes, etc.</li>
+        <li>Repository interfaces</li>
+        <li>Basic security configuration</li>
+      </ul>
+    </div>
+  </body>
+</html>
