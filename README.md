@@ -306,7 +306,7 @@ This project follows a structured, incremental development approach with 8 disti
 - [x] OpenAPI/Swagger documentation (/swagger-ui)
 - [x] Dockerfile + docker-compose for app + MySQL
 
-### Phase 2: Vehicle & Route Management (Manager) 🔄 **IN PROGRESS**
+### Phase 2: Vehicle & Route Management (Manager) ✅ **COMPLETED**
 
 **Goal**: CRUD for vehicles and routes, with assignments.
 
@@ -315,9 +315,11 @@ This project follows a structured, incremental development approach with 8 disti
 - [x] Basic validation rules (plate number, capacity, route code, service hours)
 - [x] Vehicle-route relationship model setup
 - [x] Driver assignment business logic
-- [ ] Vehicle-route assignment endpoints
-- [ ] Driver assignment controller endpoints
-- [ ] Audit logging for create/update/delete actions
+- [x] Vehicle-route assignment endpoints (assign/unassign)
+- [x] Driver assignment controller endpoints (assign/unassign)
+- [x] Audit logging for create/update/delete actions
+- [x] Comprehensive audit trail with JSON metadata
+- [x] Security context integration for audit logs
 
 ### Phase 3: Driver Management & Break Logs 📋 **PLANNED**
 
