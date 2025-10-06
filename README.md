@@ -332,13 +332,17 @@ This project follows a structured, incremental development approach with 8 disti
 - [x] Enforce break log business rules (max duration, status transitions)
 - [x] Audit logging for break log actions
 
-### Phase 4: Passenger Portal & Read-Only APIs 👥 **PLANNED**
+### Phase 4: Passenger Portal & Read-Only APIs 👥 **COMPLETED** ✅
 
 **Goal**: Read-only endpoints for passengers.
 
-- [ ] List active vehicles and assigned routes
-- [ ] Search/filter vehicles (by route, capacity, status)
-- [ ] Read-only endpoints for routes and vehicles
+- [x] List active vehicles and assigned routes
+- [x] Search/filter vehicles (by route, capacity, status)
+- [x] Read-only endpoints for routes and vehicles
+- [x] Public API controller with role-based security
+- [x] Pagination support for all public endpoints
+- [x] Search functionality for vehicles and routes
+- [x] Vehicle-route relationship queries
 
 ### Phase 5: Audit, Monitoring, & Observability 📊 **PLANNED**
 
@@ -384,15 +388,44 @@ This project follows a structured, incremental development approach with 8 disti
 
 ---
 
-**Current Status**: Phase 2 - Vehicle & Route Management
+## 🎯 **Phase 4 - Passenger Portal & Read-Only APIs - COMPLETED ✅**
 
-**Phase 1 Status**: ✅ **COMPLETE**
+### Implementation Summary
 
-- [x] JWT Authentication & Authorization
-- [x] Role-Based Access Control (RBAC)
-- [x] Database Setup & Migrations
-- [x] Spring Boot Actuator Integration
-- [x] Docker Containerization
-- [x] OpenAPI Documentation
-- [x] Security Configuration
-- [x] Health Checks & Monitoring
+Phase 4 successfully implemented comprehensive passenger-facing APIs:
+
+#### 🚐 **Public Vehicle API**
+
+- `GET /api/v1/public/vehicles` - List all active vehicles with pagination
+- `GET /api/v1/public/vehicles/{id}` - Get specific vehicle details
+- `GET /api/v1/public/vehicles/search` - Advanced vehicle search and filtering
+- `GET /api/v1/public/routes/{routeId}/vehicles` - Get vehicles by route
+
+#### 🛣️ **Public Route API**
+
+- `GET /api/v1/public/routes` - List all routes with optional vehicle information
+- `GET /api/v1/public/routes/{id}` - Get specific route details
+- `GET /api/v1/public/routes/search` - Advanced route search and filtering
+
+#### 🔧 **Key Features Delivered**
+
+- **Role-Based Security**: USER, DRIVER, and MANAGER roles can access public APIs
+- **Filtered Data**: Only ACTIVE vehicles visible to passengers
+- **Pagination Support**: All endpoints support pagination with configurable page sizes
+- **Search & Filtering**: Advanced search capabilities for vehicles and routes
+- **Clean DTOs**: Dedicated public response DTOs without sensitive information
+- **OpenAPI Documentation**: Complete Swagger documentation for all endpoints
+
+**Files Created:**
+
+- `PublicController.java` - Main REST controller for public APIs
+- `PublicVehicleService.java` - Business logic for public vehicle operations
+- `PublicRouteService.java` - Business logic for public route operations
+- `PublicVehicleResponse.java` - DTO for public vehicle information
+- `PublicRouteResponse.java` - DTO for public route information
+- `PublicVehicleSearchRequest.java` - DTO for vehicle search criteria
+- `PublicRouteSearchRequest.java` - DTO for route search criteria
+
+**Next Phase**: Phase 5 - Audit, Monitoring, & Observability 📊
+
+---

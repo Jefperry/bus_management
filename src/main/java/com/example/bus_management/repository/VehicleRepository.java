@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -18,7 +19,7 @@ import com.example.bus_management.model.Vehicle.VehicleStatus;
  * Enhanced for Phase 2 implementation with pagination and advanced queries
  */
 @Repository
-public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
+public interface VehicleRepository extends JpaRepository<Vehicle, Long>, JpaSpecificationExecutor<Vehicle> {
     
     /**
      * Find a vehicle by its plate number
@@ -112,4 +113,23 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
      */
     @Query("SELECT v FROM Vehicle v WHERE v.status = 'ACTIVE' AND v.primaryDriver IS NULL")
     Page<Vehicle> findAvailableVehicles(Pageable pageable);
+    
+    /**
+     * Find a vehicle by ID and status
+     * 
+     * @param id the vehicle ID
+     * @param status the vehicle status
+     * @return Optional containing the vehicle if found with the specified status
+     */
+    Optional<Vehicle> findByIdAndStatus(Long id, VehicleStatus status);
+    
+    /**
+     * Find vehicles by route ID and status with pagination
+     * 
+     * @param routeId the route ID
+     * @param status the vehicle status
+     * @param pageable pagination information
+     * @return a page of vehicles assigned to the route with the specified status
+     */
+    Page<Vehicle> findByRouteIdAndStatus(Long routeId, VehicleStatus status, Pageable pageable);
 }
